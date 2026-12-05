@@ -18,7 +18,7 @@ final class RTCBridge: NSObject {
         LKRTCAudioSessionConfiguration.setWebRTC(audio)
         let factory = LKRTCPeerConnectionFactory(audioDeviceModuleType: .audioEngine, bypassVoiceProcessing: true,
                                           encoderFactory: LKRTCDefaultVideoEncoderFactory(),
-                                          decoderFactory: LKRTCDefaultVideoDecoderFactory(), audioProcessingModule: nil)
+                                          decoderFactory: HardwareDecoderFactory(), audioProcessingModule: nil)
         factory.audioDeviceModule.setPlatformVoiceProcessingAllowed(false)
         return factory
     }()
@@ -30,10 +30,19 @@ final class RTCBridge: NSObject {
     private var videoView: VideoLayerView?
     private var videoTracks: [String: (track: LKRTCVideoTrack, pc: String)] = [:]  // by stream id
     private var shown: (track: LKRTCVideoTrack, pc: String)?  // the one track drawing into videoView
+    // Page JS drives these maps, so cap them (Luna uses 1 peer connection and a few channels).
+    private static let maxPCs = 4, maxChannels = 32
 
     init(videoHost: UIView, send: @escaping (String) -> Void) {
         self.videoHost = videoHost
         self.send = send
+    }
+
+    deinit {
+        pcs.values.forEach { $0.close() }
+        audioWatch?.invalidate()
+        audioObservers.forEach(NotificationCenter.default.removeObserver)
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     /// Codec lists that RTCRtpReceiver/Sender.getCapabilities report synchronously in JS.
@@ -60,21 +69,29 @@ final class RTCBridge: NSObject {
         let id = m["id"] as? String
         let pcId = m["pc"] as? String
         let pc = pcId.flatMap { pcs[$0] }
+        // A call for a peer connection that is gone (closed, or never made) still settles its JS promise.
+        if pc == nil, let id, ["createOffer", "createAnswer", "setLocal", "setRemote", "addIce", "getStats"].contains(op) {
+            return reply(id, .failure(NSError(domain: "rtc", code: 2, userInfo: [NSLocalizedDescriptionKey: "peer connection closed"])))
+        }
 
         switch op {
         case "pcNew":
             guard let pcId else { return }
             teardown(pcId)
-            pcs[pcId] = PeerConnection(id: pcId, cfg: m["cfg"] as? [String: Any] ?? [:], bridge: self)
+            guard pcs.count < Self.maxPCs else { return Log.write("rtc: too many peer connections; ignored \(pcId)") }
+            guard let made = PeerConnection(id: pcId, cfg: m["cfg"] as? [String: Any] ?? [:], bridge: self) else {
+                return Log.write("rtc: could not create peer connection (bad configuration?)")
+            }
+            pcs[pcId] = made
         case "addTransceiver":
             pc?.addTransceiver(trId: m["tr"] as? String ?? "", kind: m["kind"] as? String ?? "video",
                                direction: m["direction"] as? String ?? "sendrecv")
         case "setCodecPrefs":
             pc?.setCodecPreferences(trId: m["tr"] as? String ?? "", codecs: m["codecs"] as? [[String: Any]] ?? [])
         case "dcNew":
-            guard let pc, let pcId, let dcId = m["dc"] as? String else { return }
+            guard let pc, let pcId, let dcId = m["dc"] as? String, channels.count < Self.maxChannels else { return }
             if let ch = pc.createDataChannel(label: m["label"] as? String ?? "", opts: m["opts"] as? [String: Any] ?? [:]) {
-                channels[dcId] = DataChannel(id: dcId, pc: pcId, channel: ch, bridge: self)
+                channels[dcId] = DataChannel(id: dcId, pc: pcId, channel: ch, bridge: self, announced: true)
             }
         case "dcSend":
             guard let ch = (m["dc"] as? String).flatMap({ channels[$0] }) else { return }
@@ -109,8 +126,9 @@ final class RTCBridge: NSObject {
         case "reset":  // a new page started: drop everything the previous document created
             Array(pcs.keys).forEach(teardown)
             channels = [:]
-        case "overlay":
-            break  // overlays now draw over the video; the gamepad polyfill still reports open/close
+            videoTracks = [:]
+            hideVideo()
+            stopAudioWatch()
         case "attachVideo":
             if let sid = m["stream"] as? String, let entry = videoTracks[sid] { show(entry.track, pc: entry.pc) }
         case "detachVideo":
@@ -125,43 +143,51 @@ final class RTCBridge: NSObject {
 
     func reply(_ id: String, _ result: Result<Any, Error>) {
         switch result {
-        case .success(let v): send("__lunaRTC._r(\(Self.json(id)), true, \(Self.json(v)))")
-        case .failure(let e): send("__lunaRTC._r(\(Self.json(id)), false, \(Self.json(e.localizedDescription)))")
+        case .success(let v): send("window.__lunaRTC && __lunaRTC._r(\(Self.json(id)), true, \(Self.json(v)))")
+        case .failure(let e): send("window.__lunaRTC && __lunaRTC._r(\(Self.json(id)), false, \(Self.json(e.localizedDescription)))")
         }
     }
 
     func event(_ obj: String, _ type: String, _ data: Any) {
-        send("__lunaRTC._e(\(Self.json(obj)), \(Self.json(type)), \(Self.json(data)))")
+        send("window.__lunaRTC && __lunaRTC._e(\(Self.json(obj)), \(Self.json(type)), \(Self.json(data)))")
     }
-
-    private let frameCounter = FrameCounter()
 
     /// Remote audio arrived: make sure the engine plays it out (Apple TV has no mic to record from).
     /// WebKit re-sets the app's shared AVAudioSession (category Ambient) for page audio, which stops
     /// WebRTC's engine; so re-assert playback and restart playout whenever the engine is found stopped.
     private var audioWatch: Timer?
     private var audioObservers: [NSObjectProtocol] = []
+    private var audioInterrupted = false
     func gotAudio() {
         guard audioWatch == nil else { return }  // one watchdog for however many audio tracks
+        audioObservers = [
+            NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+                // Siri and other system audio interrupt us; don't fight them for the session until they finish.
+                let type = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+                self?.audioInterrupted = type == .began
+                Log.write("rtc: audio interruption \(type == .began ? "began" : "ended")")
+                if type == .ended { self?.checkAudio() }
+            },
+            NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.checkAudio()
+            },
+        ]
+        checkAudio()  // WebKit may already have switched the session to Ambient
+        audioWatch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.checkAudio() }
+    }
+
+    private func checkAudio() {
         let adm = Self.factory.audioDeviceModule
-        audioObservers = [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification,
-                          Notification.Name.AVAudioEngineConfigurationChange].map { name in
-            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { n in
-                Log.write("rtc: audio notice \(n.name.rawValue) \(n.userInfo ?? [:])")
-            }
-        }
-        audioWatch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
-            let session = AVAudioSession.sharedInstance()
-            guard !adm.isEngineRunning else { return }
-            Log.write("rtc: audio engine stopped (category \(session.category.rawValue)); restarting")
-            do {
-                try session.setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
-                try session.setActive(true)
-            } catch { Log.write("rtc: audio session error \(error)") }
-            _ = adm.stopPlayout()
-            let i = adm.initPlayout(), st = adm.startPlayout()
-            Log.write("rtc: audio initPlayout=\(i) startPlayout=\(st) engine=\(adm.isEngineRunning)")
-        }
+        guard !audioInterrupted, UIApplication.shared.applicationState == .active, !adm.isEngineRunning else { return }
+        let session = AVAudioSession.sharedInstance()
+        Log.write("rtc: audio engine stopped (category \(session.category.rawValue)); restarting")
+        do {
+            try session.setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch { Log.write("rtc: audio session error \(error)") }
+        _ = adm.stopPlayout()
+        let i = adm.initPlayout(), st = adm.startPlayout()
+        Log.write("rtc: audio initPlayout=\(i) startPlayout=\(st) engine=\(adm.isEngineRunning)")
     }
 
     private func stopAudioWatch() {
@@ -169,6 +195,7 @@ final class RTCBridge: NSObject {
         audioWatch = nil
         audioObservers.forEach(NotificationCenter.default.removeObserver)
         audioObservers = []
+        audioInterrupted = false
     }
 
     /// Close one peer connection and release everything it owns (channels, tracks, video, audio watchdog).
@@ -191,39 +218,37 @@ final class RTCBridge: NSObject {
     private func hideVideo() {
         if let s = shown {
             if let v = videoView { s.track.remove(v) }
-            s.track.remove(frameCounter)
         }
         shown = nil
         videoView?.removeFromSuperview()
         videoView = nil
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     private func show(_ track: LKRTCVideoTrack, pc: String) {
         if let s = shown {
             if s.track === track { return }
             if let v = videoView { s.track.remove(v) }  // one track per view, or frames interleave
-            s.track.remove(frameCounter)
         }
         let view = videoView ?? {
             let v = VideoLayerView(frame: videoHost.bounds)
             v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             v.onSize = { [weak self] size in
-                self?.send("__lunaRTC.video = {width: \(Int(size.width)), height: \(Int(size.height))}")
+                self?.send("window.__lunaRTC && (__lunaRTC.video = {width: \(Int(size.width)), height: \(Int(size.height))})")
             }
             videoHost.insertSubview(v, at: 0)  // under the (transparent) web view, so Luna's overlays show on top
             videoView = v
             return v
         }()
         track.add(view)
-        track.add(frameCounter)
         shown = (track, pc)
+        UIApplication.shared.isIdleTimerDisabled = true  // no screensaver mid-game (controller input doesn't reset it)
     }
 
     static func json(_ v: Any) -> String {
-        if let s = v as? String { return json([s]).dropFirst().dropLast().description }
-        guard JSONSerialization.isValidJSONObject(v),
-              let d = try? JSONSerialization.data(withJSONObject: v, options: [.fragmentsAllowed]) else { return "null" }
-        return String(decoding: d, as: UTF8.self)
+        // Wrap in an array so strings, numbers and booleans serialise too, then drop the brackets.
+        guard JSONSerialization.isValidJSONObject([v]), let d = try? JSONSerialization.data(withJSONObject: [v]) else { return "null" }
+        return String(String(decoding: d, as: UTF8.self).dropFirst().dropLast())
     }
 }
 
@@ -232,15 +257,17 @@ final class RTCBridge: NSObject {
 private final class PeerConnection: NSObject, LKRTCPeerConnectionDelegate {
     let id: String
     weak var bridge: RTCBridge?
-    private var pc: LKRTCPeerConnection!
+    private var pc: LKRTCPeerConnection!  // set in init (or init fails)
     private var transceivers: [String: LKRTCRtpTransceiver] = [:]  // JS transceiver id -> native
 
-    init(id: String, cfg: [String: Any], bridge: RTCBridge) {
+    /// Nil when WebRTC rejects the configuration (e.g. a malformed ICE server URL).
+    init?(id: String, cfg: [String: Any], bridge: RTCBridge) {
         self.id = id
         self.bridge = bridge
         super.init()
-        pc = RTCBridgeFactory.shared.peerConnection(with: Self.config(cfg), constraints: LKRTCMediaConstraints(mandatoryConstraints: nil,
-                                                    optionalConstraints: nil), delegate: self)
+        guard let made = RTCBridgeFactory.shared.peerConnection(with: Self.config(cfg), constraints: LKRTCMediaConstraints(
+            mandatoryConstraints: nil, optionalConstraints: nil), delegate: self) else { return nil }
+        pc = made
     }
 
     static func config(_ cfg: [String: Any]) -> LKRTCConfiguration {
@@ -280,7 +307,8 @@ private final class PeerConnection: NSObject, LKRTCPeerConnectionDelegate {
             let fmtp = c["sdpFmtpLine"] as? String
             for a in available where a.mimeType.lowercased() == mime && !picked.contains(where: { $0 === a }) {
                 let afmtp = a.parameters.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ";")
-                if fmtp == nil || Set(fmtp!.split(separator: ";")) == Set(afmtp.split(separator: ";")) { picked.append(a) }
+                let tokens = { (f: String) in Set(f.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }) }
+                if fmtp.map({ tokens($0) == tokens(afmtp) }) ?? true { picked.append(a) }
             }
         }
         do { try t.setCodecPreferences(picked, error: ()) } catch { print("LunaTV rtc: setCodecPreferences failed", error) }
@@ -311,7 +339,7 @@ private final class PeerConnection: NSObject, LKRTCPeerConnectionDelegate {
         let desc = LKRTCSessionDescription(type: LKRTCSessionDescription.type(for: type), sdp: sdp)
         let handler: (Error?) -> Void = { [weak self] err in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self else { return done(.failure(NSError(domain: "rtc", code: 2))) }
                 if let err { done(.failure(err)); return }
                 done(.success(self.descState()))
             }
@@ -381,23 +409,29 @@ private final class PeerConnection: NSObject, LKRTCPeerConnectionDelegate {
         emit("connectionState", ["state": names[newState] ?? "new"])
     }
     func peerConnection(_ pc: LKRTCPeerConnection, didGenerate candidate: LKRTCIceCandidate) {
-        emit("icecandidate", ["candidate": "candidate:" + candidate.sdp.replacingOccurrences(of: "candidate:", with: ""),
+        var sdp = Substring(candidate.sdp)
+        if sdp.hasPrefix("a=") { sdp = sdp.dropFirst(2) }
+        if sdp.hasPrefix("candidate:") { sdp = sdp.dropFirst("candidate:".count) }
+        emit("icecandidate", ["candidate": "candidate:" + sdp,
                               "sdpMid": candidate.sdpMid ?? "0", "sdpMLineIndex": candidate.sdpMLineIndex])
     }
     func peerConnection(_ pc: LKRTCPeerConnection, didRemove candidates: [LKRTCIceCandidate]) {}
     func peerConnection(_ pc: LKRTCPeerConnection, didOpen dataChannel: LKRTCDataChannel) {
+        guard let bridge else { return }
+        // Take the delegate now, on the signaling thread, so no early message is lost; its events wait in a
+        // queue until JS has created the matching channel object.
+        let dcId = "ndc\(dataChannel.channelId)-\(UUID().uuidString.prefix(6))"
+        let dc = DataChannel(id: dcId, pc: id, channel: dataChannel, bridge: bridge, announced: false)
         DispatchQueue.main.async { [weak self] in
-            guard let self, let bridge = self.bridge else { return }
-            let dcId = "ndc\(dataChannel.channelId)-\(UUID().uuidString.prefix(6))"
-            // JS must create its channel object before the first state event arrives.
+            guard let self, let bridge = self.bridge, bridge.owns(self) else { return dataChannel.close() }
             bridge.event(self.id, "datachannel", ["dc": dcId, "label": dataChannel.label,
                                                   "opts": ["ordered": dataChannel.isOrdered, "id": dataChannel.channelId]])
-            bridge.adopt(dataChannel, id: dcId, pc: self.id)
+            bridge.adopt(dc)
         }
     }
     func peerConnection(_ pc: LKRTCPeerConnection, didAdd rtpReceiver: LKRTCRtpReceiver, streams: [LKRTCMediaStream]) {
         DispatchQueue.main.async { [weak self] in
-            guard let self, let bridge = self.bridge, let track = rtpReceiver.track else { return }
+            guard let self, let bridge = self.bridge, bridge.owns(self), let track = rtpReceiver.track else { return }
             let t = pc.transceivers.first { $0.receiver.receiverId == rtpReceiver.receiverId }
             let streamIds = streams.map { $0.streamId }
             if let video = track as? LKRTCVideoTrack { bridge.gotVideo(video, streamIds: streamIds, pc: self.id) }
@@ -433,9 +467,13 @@ enum RTCBridgeFactory {
 extension RTCBridge {
     static var sharedFactory: LKRTCPeerConnectionFactory { factory }
 
-    fileprivate func adopt(_ ch: LKRTCDataChannel, id: String, pc: String) {
-        channels[id] = DataChannel(id: id, pc: pc, channel: ch, bridge: self)
+    fileprivate func adopt(_ dc: DataChannel) {
+        guard channels.count < Self.maxChannels else { return dc.channel.close() }
+        channels[dc.id] = dc
+        dc.announce()
     }
+    /// False for callbacks from a peer connection that was torn down or replaced while they were in flight.
+    fileprivate func owns(_ pc: PeerConnection) -> Bool { pcs[pc.id] === pc }
 }
 
 // MARK: - Data channel
@@ -445,48 +483,62 @@ private final class DataChannel: NSObject, LKRTCDataChannelDelegate {
     let pc: String
     let channel: LKRTCDataChannel
     weak var bridge: RTCBridge?
+    /// Main thread only. Events wait here until JS has the channel object (remote channels); nil once announced.
+    private var queued: [(String, Any)]?
+    private var lastState: String?
 
-    init(id: String, pc: String, channel: LKRTCDataChannel, bridge: RTCBridge) {
+    /// `announced`: JS already has the object (it created the channel); false for channels the remote side opened.
+    init(id: String, pc: String, channel: LKRTCDataChannel, bridge: RTCBridge, announced: Bool) {
         self.id = id
         self.pc = pc
         self.channel = channel
         self.bridge = bridge
+        queued = announced ? nil : []
         super.init()
         channel.delegate = self
         if channel.readyState == .open { dataChannelDidChangeState(channel) }
+    }
+
+    /// Main thread: JS has created the object; deliver what arrived meanwhile.
+    func announce() {
+        let pending = queued ?? []
+        queued = nil
+        pending.forEach { bridge?.event(id, $0.0, $0.1) }
+    }
+
+    /// Main thread.
+    private func emit(_ type: String, _ data: Any) {
+        if queued != nil { queued!.append((type, data)) } else { bridge?.event(id, type, data) }
+    }
+    /// One hop to main for every event, so states and messages keep their order.
+    private func deliver(_ type: String, _ data: Any) {
+        DispatchQueue.main.async { [weak self] in self?.emit(type, data) }
     }
 
     func dataChannelDidChangeState(_ ch: LKRTCDataChannel) {
         let name = [LKRTCDataChannelState.connecting: "connecting", .open: "open", .closing: "closing", .closed: "closed"][ch.readyState] ?? "connecting"
         let cid = ch.channelId
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.bridge?.event(self.id, "state", ["state": name, "id": cid])
+            guard let self, name != self.lastState else { return }  // init and the delegate can both report "open"
+            self.lastState = name
+            self.emit("state", ["state": name, "id": cid])
             if name == "closed" { self.bridge?.channels[self.id] = nil }
         }
     }
 
     func dataChannel(_ ch: LKRTCDataChannel, didReceiveMessageWith buffer: LKRTCDataBuffer) {
-        let payload: [String: Any] = buffer.isBinary ? ["b64": buffer.data.base64EncodedString()]
-                                                     : ["text": String(decoding: buffer.data, as: UTF8.self)]
-        DispatchQueue.main.async { [weak self] in guard let self else { return }; self.bridge?.event(self.id, "message", payload) }
+        deliver("message", buffer.isBinary ? ["b64": buffer.data.base64EncodedString()] : ["text": String(decoding: buffer.data, as: UTF8.self)])
     }
 
     func dataChannel(_ ch: LKRTCDataChannel, didChangeBufferedAmount amount: UInt64) {
-        DispatchQueue.main.async { [weak self] in guard let self else { return }; self.bridge?.event(self.id, "buffered", ["amount": amount]) }
+        deliver("buffered", ["amount": amount])
     }
 }
 
-/// Logs the first decoded frame and then every 300th, to confirm video reaches the renderer.
-private final class FrameCounter: NSObject, LKRTCVideoRenderer {
-    private var count = 0
-    func setSize(_ size: CGSize) { Log.write("rtc: renderer size \(size)") }
-    func renderFrame(_ frame: LKRTCVideoFrame?) {
-        guard let frame else { return }
-        count += 1
-        if count == 1 || count % 300 == 0 {
-            let n = count, w = frame.width, h = frame.height, buf = String(describing: type(of: frame.buffer))
-            DispatchQueue.main.async { Log.write("rtc: frame \(n) \(w)x\(h) \(buf)") }
-        }
-    }
+/// Only codecs Apple TV decodes in hardware. VideoLayerView draws CVPixelBuffer frames only; software decoders
+/// (VP8/VP9/AV1) hand out I420 frames, which would play audio over a black screen.
+private final class HardwareDecoderFactory: NSObject, LKRTCVideoDecoderFactory {
+    private let base = LKRTCDefaultVideoDecoderFactory()
+    func createDecoder(_ info: LKRTCVideoCodecInfo) -> LKRTCVideoDecoder? { base.createDecoder(info) }
+    func supportedCodecs() -> [LKRTCVideoCodecInfo] { base.supportedCodecs().filter { ["H264", "H265"].contains($0.name.uppercased()) } }
 }

@@ -8,3 +8,5 @@ vendor/
 *.log
 # Local simulator container path used by dev scripts.
 .container
+# ...except the generated app icon and Top Shelf art (tools/make-icon.swift).
+!LunaTV/Assets.xcassets/**/*.png

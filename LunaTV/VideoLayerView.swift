@@ -44,7 +44,8 @@ final class VideoLayerView: UIView, LKRTCVideoRenderer {
             CFDictionarySetValue(dict, Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
                                  Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
         }
-        if renderer.status == .failed { renderer.flush() }
+        // After the background or the screensaver, VideoToolbox needs a flush to decode again (not only on failure).
+        if renderer.status == .failed || renderer.requiresFlushToResumeDecoding { renderer.flush() }
         renderer.enqueue(sample)
     }
 }

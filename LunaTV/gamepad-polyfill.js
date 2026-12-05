@@ -28,11 +28,12 @@
     if (i < 0) return;
     homeUntil = performance.now() + 400;
     pads[i] = make(pads[i]._raw, true);
-    setTimeout(() => { if (pads[i]) pads[i] = make(pads[i]._raw, false); }, 410);
+    // A second press inside the 400 ms extends homeUntil; only the last timer lets go.
+    setTimeout(() => { if (pads[i] && performance.now() >= homeUntil) pads[i] = make(pads[i]._raw, false); }, 410);
   };
   Navigator.prototype.getGamepads = function () { return pads.slice(); };
   // Home: Luna's own gamepad poller misses short or repeated Home presses, so call its overlay toggle directly.
-  // shortcut: webpack module ids (48667 overlay actions, 52331 root store) are from Luna's Dec 2026 build; on a
+  // shortcut: webpack module id 48667 (overlay actions) is from Luna's Dec 2026 build; on a
   // new build they change and Home falls back to a held gamepad Home press (pressHome).
   let req;
   const luna = id => {
@@ -45,12 +46,6 @@
     pressHome();
     return 'fallback';
   };
-  // Tell native when Luna's overlay opens or closes, so it can hide the video layer that covers the page.
-  let wasOpen = false;
-  setInterval(() => {
-    const store = luna(52331), open = !!(store && store.rootStore && store.rootStore.globalOverlayStore.isOpen);
-    if (open !== wasOpen) { wasOpen = open; try { window.webkit.messageHandlers.rtc.postMessage({ op: 'overlay', open }); } catch (e) {} }
-  }, 200);
 
   // Remote/arrow keys are already sent as gamepad buttons natively; stop Luna also seeing them as keyboard input.
   const bridged = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', ' ']);

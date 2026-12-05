@@ -1,5 +1,6 @@
 import GameController
 import QuartzCore
+import UIKit
 
 /// Feeds GameController state to the page as W3C "standard" gamepads, because tvOS WebKit's own
 /// navigator.getGamepads() stays empty. Sends state at display rate, only when something changed.
@@ -7,10 +8,14 @@ final class GamepadBridge: NSObject {
     private let send: (String) -> Void
     private var link: CADisplayLink?
     private var observers: [NSObjectProtocol] = []
-    private var last = ""
+    private var lastSig: [Float] = []
+    private var lastKeys: [String] = []
     private var ticks = 0
     private var lastPressed = ""
     private var homeHeld = false
+    private var selectHeld = false
+    /// When Select/A last went down on the first pad; native text prompts only open right after one.
+    private(set) var lastSelect: CFTimeInterval = 0
     /// Controller identity per W3C pad index, so a disconnect doesn't silently shift player 2 into slot 0.
     private var slots = [ObjectIdentifier?](repeating: nil, count: 4)
     /// Buttons held by non-controller input (UIKit presses, press gestures, keyboard), per source.
@@ -18,14 +23,22 @@ final class GamepadBridge: NSObject {
     private var heldGen: [String: Int] = [:]
     private var heldAt: [String: CFTimeInterval] = [:]
     private static let none = [Float](repeating: 0, count: 17)
-    /// Paused while a native text prompt is up, so typing and remote presses don't also reach the page.
+    /// While a native text prompt is up the page sees every button released, so typing and remote presses
+    /// don't also reach it (and the Select that opened the prompt doesn't stay held).
     var suspended = false {
         didSet {
+            releaseAll()
             // Drop the GCKeyboard handler too: while it is set, GameController keeps claiming key events
             // (in the simulator Shift's release went missing, so typing got stuck in capitals).
-            if suspended { GCKeyboard.coalesced?.keyboardInput?.keyChangedHandler = nil }
-            else { held = [:]; last = ""; listenKeyboard() }
+            if suspended { GCKeyboard.coalesced?.keyboardInput?.keyChangedHandler = nil } else { listenKeyboard() }
         }
+    }
+
+    /// Lets go of every non-controller button and cancels pending releases. The sources stay, so a
+    /// remote-only pad doesn't disconnect and reconnect.
+    private func releaseAll() {
+        held = held.mapValues { _ in Self.none }
+        heldGen = heldGen.mapValues { $0 + 1 }
     }
 
     init(send: @escaping (String) -> Void) {
@@ -35,16 +48,19 @@ final class GamepadBridge: NSObject {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] n in
                 let c = n.object as? GCController
                 Log.write("pad: \(n.name.rawValue) \(c?.vendorName ?? "?") category=\(c?.productCategory ?? "?") extended=\(c?.extendedGamepad != nil) micro=\(c?.microGamepad != nil) total=\(GCController.controllers().count)")
-                self?.last = ""
-                if let c { Self.watch(c) }
+                self?.lastSig = []
+                if let c, n.name == .GCControllerDidConnect { Self.configure(c) }
             })
         }
-        GCController.controllers().forEach(Self.watch)
+        GCController.controllers().forEach(Self.configure)
+        // A button held while the app leaves the foreground would otherwise stay pressed when it comes back.
+        observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.releaseAll()
+        })
         observers.append(NotificationCenter.default.addObserver(forName: .GCKeyboardDidConnect, object: nil, queue: .main) { [weak self] _ in
             Log.write("pad: keyboard connected"); self?.listenKeyboard()
         })
         listenKeyboard()
-        GCController.startWirelessControllerDiscovery {}
         // CADisplayLink retains its target; go through a weak proxy so the bridge can be released.
         link = CADisplayLink(target: WeakTick(self), selector: #selector(WeakTick.tick))
         link?.add(to: .main, forMode: .common)
@@ -71,21 +87,16 @@ final class GamepadBridge: NSObject {
         }
     }
 
-    /// Dev log: every element change on any controller profile, to find where remote input lands.
-    private static func watch(_ c: GCController) {
-        c.physicalInputProfile.valueDidChangeHandler = { [weak c] _, e in
-            let v = (e as? GCControllerButtonInput).map { "\($0.value)" } ?? (e as? GCControllerDirectionPad).map { "\($0.xAxis.value),\($0.yAxis.value)" } ?? "?"
-            Log.write("pad: \(c?.vendorName ?? "?") phys \(e.localizedName ?? "\(e)") = \(v)")
-        }
-        c.microGamepad?.valueChangedHandler = { [weak c] m, e in
-            Log.write("pad: \(c?.vendorName ?? "?") micro \(e.localizedName ?? "?") dpad=\(m.dpad.xAxis.value),\(m.dpad.yAxis.value) a=\(m.buttonA.value)")
-        }
+    /// Once per controller: ask tvOS to hand the Xbox guide / PS button to us, and read the Siri Remote's
+    /// touch surface as absolute positions (edge clicks become d-pad presses in `remote`).
+    private static func configure(_ c: GCController) {
+        c.extendedGamepad?.buttonHome?.preferredSystemGestureState = .disabled
+        c.microGamepad?.reportsAbsoluteDpadValues = true
     }
 
     /// Standard mapping order: A B X Y LB RB LT RT View Menu LS RS Up Down Left Right Home.
     private static func state(_ p: GCExtendedGamepad) -> (buttons: [Float], axes: [Float]) {
-        // Xbox guide/PS button: ask tvOS to hand it to us; View+Menu together also acts as Home in case tvOS keeps it.
-        p.buttonHome?.preferredSystemGestureState = .disabled
+        // View+Menu together also acts as Home, in case tvOS keeps the guide button for itself.
         let chordHome: Float = p.buttonOptions?.isPressed == true && p.buttonMenu.isPressed ? 1 : 0
         let buttons = [p.buttonA, p.buttonB, p.buttonX, p.buttonY, p.leftShoulder, p.rightShoulder,
                        p.leftTrigger, p.rightTrigger, p.buttonOptions, p.buttonMenu,
@@ -99,7 +110,6 @@ final class GamepadBridge: NSObject {
 
     /// Siri Remote: click the touch surface's edge for the d-pad, its centre for A; Back = B, Play/Pause = Home.
     private static func remote(_ m: GCMicroGamepad) -> [Float] {
-        m.reportsAbsoluteDpadValues = true
         var b = none
         let x = m.dpad.xAxis.value, y = m.dpad.yAxis.value, click = m.buttonA.isPressed
         if click && max(abs(x), abs(y)) > 0.5 {
@@ -140,7 +150,6 @@ final class GamepadBridge: NSObject {
     }
 
     fileprivate func tick() {
-        guard !suspended else { return }
         let all = GCController.controllers()
         let extended = all.filter { $0.extendedGamepad != nil }
         let live = Set(extended.map(ObjectIdentifier.init))
@@ -160,23 +169,32 @@ final class GamepadBridge: NSObject {
             if pads.isEmpty { pads.append((0, "remote", Self.chromeId(nil), Self.none, [0, 0, 0, 0])) }
             for r in extra { pads[0].buttons = zip(pads[0].buttons, r).map { max($0, $1) } }
         }
+        if suspended { for i in pads.indices { pads[i].buttons = Self.none; pads[i].axes = [0, 0, 0, 0] } }
+        let select = (pads.first?.buttons[0] ?? 0) > 0.5
+        if select && !selectHeld { lastSelect = CACurrentMediaTime() }
+        selectHeld = select
         // Home on any pad goes straight to Luna's overlay toggle (see gamepad-polyfill.js); games never see it.
         let home = pads.contains { $0.buttons[16] > 0.5 }
-        if home && !homeHeld { send("window.__lunaHome && __lunaHome()") }
+        let homePressed = home && !homeHeld
         homeHeld = home
         for i in pads.indices { pads[i].buttons[16] = 0 }
-        let f = { (v: [Float]) in v.map { String(format: "%.3f", $0) }.joined(separator: ",") }
-        let json = "[" + pads.map { p in
-            "{\"index\":\(p.index),\"key\":\"\(p.key)\",\"id\":\"\(p.id)\",\"buttons\":[\(f(p.buttons))],\"axes\":[\(f(p.axes))]}"
-        }.joined(separator: ",") + "]"
-        // Dev log: held buttons per pad, so we can tell if input reaches GameController.
-        let pressed = pads.map { $0.buttons.enumerated().filter { $0.element > 0.1 }.map { String($0.offset) }.joined(separator: ",") }.joined(separator: " | ")
-        if pressed != lastPressed { lastPressed = pressed; Log.write("pad: pressed [\(pressed)]") }
         ticks += 1
-        // Resend once a second even if unchanged: a page load resets the JS side.
-        guard json != last || ticks % 60 == 0 else { return }
-        last = json
-        send("window.__lunaPads && __lunaPads(\(json))")
+        // Build the JSON only when something changed, or once a second (a page load resets the JS side).
+        let sig = pads.flatMap { [Float($0.index)] + $0.buttons + $0.axes }, keys = pads.map(\.key)
+        if sig != lastSig || keys != lastKeys || ticks % 60 == 0 {
+            lastSig = sig
+            lastKeys = keys
+            let f = { (v: [Float]) in v.map { String(format: "%.3f", $0) }.joined(separator: ",") }
+            let json = "[" + pads.map { p in
+                "{\"index\":\(p.index),\"key\":\"\(p.key)\",\"id\":\"\(p.id)\",\"buttons\":[\(f(p.buttons))],\"axes\":[\(f(p.axes))]}"
+            }.joined(separator: ",") + "]"
+            // Dev log: held buttons per pad, so we can tell if input reaches GameController.
+            let pressed = pads.map { $0.buttons.enumerated().filter { $0.element > 0.1 }.map { String($0.offset) }.joined(separator: ",") }.joined(separator: " | ")
+            if pressed != lastPressed { lastPressed = pressed; Log.write("pad: pressed [\(pressed)]") }
+            send("window.__lunaPads && __lunaPads(\(json))")
+        }
+        // After the pads, so the page knows a controller before Home's fallback needs one.
+        if homePressed { send("window.__lunaHome && __lunaHome()") }
     }
 }
 

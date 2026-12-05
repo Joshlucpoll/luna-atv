@@ -14,11 +14,39 @@
 		2861E897D7DD061C0682477E /* text-input.js in Resources */ = {isa = PBXBuildFile; fileRef = AC39E5815D8B2DA14407BE7D /* text-input.js */; };
 		2CC2BBE5C60777938D58D429 /* LunaTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */; };
 		58A4D11A60276197AF6C3BE6 /* LiveKitWebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */; };
+		5DEAF9FCD1CD6AD2924265C8 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BD1661BA7FD4354648E13D /* ContentProvider.swift */; };
+		6E11BC0A23B1829011DFEE4F /* recent-games.js in Resources */ = {isa = PBXBuildFile; fileRef = A343EE95616484BB4232882C /* recent-games.js */; };
+		8CEB8B554D3930135AEA4E91 /* RecentGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11C17B817CC5DB983E07EDF /* RecentGames.swift */; };
+		AAB1B450D8CF403A59BF5FDA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8C87C3D0BF0DA3EBF99C4D65 /* Assets.xcassets */; };
+		BE0C15A9D1ED35CAB4672C00 /* RecentGamesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */; };
 		BFBB1FE7E4FA8B96BB4045EB /* GamepadBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */; };
+		C78D2099F08DEFBCC091E9C1 /* RecentGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11C17B817CC5DB983E07EDF /* RecentGames.swift */; };
 		F23AFE8B0B94521D7289CF30 /* VideoLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E3B815684AB1CDD3A4FFBC6 /* VideoLayerView.swift */; };
+		FD6673966B766E71C7BA040A /* LunaTVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ECA653C7D48B818063658E14 /* LunaTVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		1125C7A922B25A61CF997401 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A44A0C6D982576594E3BD7B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7EA1C77B031C76817281C873;
+			remoteInfo = LunaTVTopShelf;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
+		8B053CAD14CFA45306968287 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FD6673966B766E71C7BA040A /* LunaTVTopShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F72FC81A364FEE47DC36718C /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -35,12 +63,21 @@
 /* Begin PBXFileReference section */
 		07C5AE24435578FC653B0B5B /* LunaTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LunaTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunaTVApp.swift; sourceTree = "<group>"; };
+		37C23C5480544B6C0992B9D2 /* LunaTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTV.entitlements; sourceTree = "<group>"; };
+		3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentGamesStore.swift; sourceTree = "<group>"; };
+		87A6C038DA282742150986AE /* LunaTVTopShelf.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTVTopShelf.entitlements; sourceTree = "<group>"; };
 		894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBridge.swift; sourceTree = "<group>"; };
+		8C87C3D0BF0DA3EBF99C4D65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8E3B815684AB1CDD3A4FFBC6 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
+		A0A0EBAF0BD98396B2019ACD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A343EE95616484BB4232882C /* recent-games.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "recent-games.js"; sourceTree = "<group>"; };
 		AC39E5815D8B2DA14407BE7D /* text-input.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "text-input.js"; sourceTree = "<group>"; };
 		B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "gamepad-polyfill.js"; sourceTree = "<group>"; };
 		BC9FC56BE6B39D4E02B10C10 /* RTCBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTCBridge.swift; sourceTree = "<group>"; };
+		D11C17B817CC5DB983E07EDF /* RecentGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentGames.swift; sourceTree = "<group>"; };
 		D490E5DE4355D5889054D547 /* rtc-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rtc-polyfill.js"; sourceTree = "<group>"; };
+		E8BD1661BA7FD4354648E13D /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
+		ECA653C7D48B818063658E14 /* LunaTVTopShelf.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LunaTVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F22F13B590A20E18B0AE47E5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = LiveKitWebRTC.xcframework; path = vendor/LiveKitWebRTC.xcframework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -57,10 +94,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0BF3D2FCFA564BF743930976 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D11C17B817CC5DB983E07EDF /* RecentGames.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		2A0226ED21F2229FF18E2CC2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				07C5AE24435578FC653B0B5B /* LunaTV.app */,
+				ECA653C7D48B818063658E14 /* LunaTVTopShelf.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,6 +115,8 @@
 			isa = PBXGroup;
 			children = (
 				A544F065BF50ABD29901501D /* LunaTV */,
+				6726CE97E1006CF9095E3DD9 /* LunaTVTopShelf */,
+				0BF3D2FCFA564BF743930976 /* Shared */,
 				5A272B9CD40F180C24334FE4 /* Frameworks */,
 				2A0226ED21F2229FF18E2CC2 /* Products */,
 			);
@@ -82,13 +130,27 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		6726CE97E1006CF9095E3DD9 /* LunaTVTopShelf */ = {
+			isa = PBXGroup;
+			children = (
+				E8BD1661BA7FD4354648E13D /* ContentProvider.swift */,
+				A0A0EBAF0BD98396B2019ACD /* Info.plist */,
+				87A6C038DA282742150986AE /* LunaTVTopShelf.entitlements */,
+			);
+			path = LunaTVTopShelf;
+			sourceTree = "<group>";
+		};
 		A544F065BF50ABD29901501D /* LunaTV */ = {
 			isa = PBXGroup;
 			children = (
+				8C87C3D0BF0DA3EBF99C4D65 /* Assets.xcassets */,
 				B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */,
 				894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */,
 				F22F13B590A20E18B0AE47E5 /* Info.plist */,
+				37C23C5480544B6C0992B9D2 /* LunaTV.entitlements */,
 				25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */,
+				A343EE95616484BB4232882C /* recent-games.js */,
+				3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */,
 				D490E5DE4355D5889054D547 /* rtc-polyfill.js */,
 				BC9FC56BE6B39D4E02B10C10 /* RTCBridge.swift */,
 				AC39E5815D8B2DA14407BE7D /* text-input.js */,
@@ -100,6 +162,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		7EA1C77B031C76817281C873 /* LunaTVTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 756A18D41A4B6DB1B2944447 /* Build configuration list for PBXNativeTarget "LunaTVTopShelf" */;
+			buildPhases = (
+				D2134CFCF69852CE5203D596 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LunaTVTopShelf;
+			packageProductDependencies = (
+			);
+			productName = LunaTVTopShelf;
+			productReference = ECA653C7D48B818063658E14 /* LunaTVTopShelf.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		CA7C8FF377EF98674A38534F /* LunaTV */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B6A5BC0EB8C4584A80C798E2 /* Build configuration list for PBXNativeTarget "LunaTV" */;
@@ -107,11 +186,13 @@
 				177C07F33A2087AD96549EBE /* Sources */,
 				BB69C1D39A400C45DF896BE4 /* Resources */,
 				8CF64F249EF866F1B7D6C277 /* Frameworks */,
+				8B053CAD14CFA45306968287 /* Embed Foundation Extensions */,
 				F72FC81A364FEE47DC36718C /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7E6ABE634FD8F81CBCD5CED3 /* PBXTargetDependency */,
 			);
 			name = LunaTV;
 			packageProductDependencies = (
@@ -129,6 +210,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					7EA1C77B031C76817281C873 = {
+						DevelopmentTeam = UVAP8SN38H;
+						ProvisioningStyle = Automatic;
+					};
 					CA7C8FF377EF98674A38534F = {
 						DevelopmentTeam = UVAP8SN38H;
 						ProvisioningStyle = Automatic;
@@ -150,6 +235,7 @@
 			projectRoot = "";
 			targets = (
 				CA7C8FF377EF98674A38534F /* LunaTV */,
+				7EA1C77B031C76817281C873 /* LunaTVTopShelf */,
 			);
 		};
 /* End PBXProject section */
@@ -159,7 +245,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAB1B450D8CF403A59BF5FDA /* Assets.xcassets in Resources */,
 				12EAE45643FA451E1B204B30 /* gamepad-polyfill.js in Resources */,
+				6E11BC0A23B1829011DFEE4F /* recent-games.js in Resources */,
 				128CF1B61160FA2CA7FE05DC /* rtc-polyfill.js in Resources */,
 				2861E897D7DD061C0682477E /* text-input.js in Resources */,
 			);
@@ -175,11 +263,30 @@
 				BFBB1FE7E4FA8B96BB4045EB /* GamepadBridge.swift in Sources */,
 				2CC2BBE5C60777938D58D429 /* LunaTVApp.swift in Sources */,
 				1417575363B0BB639E7E0F18 /* RTCBridge.swift in Sources */,
+				C78D2099F08DEFBCC091E9C1 /* RecentGames.swift in Sources */,
+				BE0C15A9D1ED35CAB4672C00 /* RecentGamesStore.swift in Sources */,
 				F23AFE8B0B94521D7289CF30 /* VideoLayerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D2134CFCF69852CE5203D596 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5DEAF9FCD1CD6AD2924265C8 /* ContentProvider.swift in Sources */,
+				8CEB8B554D3930135AEA4E91 /* RecentGames.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E6ABE634FD8F81CBCD5CED3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7EA1C77B031C76817281C873 /* LunaTVTopShelf */;
+			targetProxy = 1125C7A922B25A61CF997401 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		189CCF1A57E36F43E9DCF153 /* Debug */ = {
@@ -187,6 +294,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = LunaTV/LunaTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVAP8SN38H;
@@ -207,11 +315,58 @@
 			};
 			name = Debug;
 		};
+		338D325C0995D79793D81F1D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LunaTVTopShelf/LunaTVTopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UVAP8SN38H;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LunaTVTopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ST42.LunaTV.TopShelf;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		3F5A8529812D1AE923E9C56B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LunaTVTopShelf/LunaTVTopShelf.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UVAP8SN38H;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LunaTVTopShelf/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ST42.LunaTV.TopShelf;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
 		60CD7F323557C2FA8554AC71 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = LunaTV/LunaTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVAP8SN38H;
@@ -359,6 +514,15 @@
 			buildConfigurations = (
 				CF2DCEFDCA9B6DAE6C19EED0 /* Debug */,
 				A47EEEAA75ECF16769E641AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		756A18D41A4B6DB1B2944447 /* Build configuration list for PBXNativeTarget "LunaTVTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				338D325C0995D79793D81F1D /* Debug */,
+				3F5A8529812D1AE923E9C56B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

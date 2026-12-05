@@ -5,6 +5,9 @@
 (() => {
   if (window.__lunaRTC) return;
   const post = m => window.webkit.messageHandlers.rtc.postMessage(m);
+  // Luna only: other pages (Amazon sign-in, third-party account linking) keep WebKit's own behaviour. They still
+  // tell native to drop a stream the previous page left behind (native accepts only "reset" from them).
+  if (location.host !== 'luna.amazon.co.uk') { try { post({ op: 'reset' }); } catch (e) {} return; }
   // Ids carry a per-document tag, so callbacks meant for a previous page can never hit this page's objects.
   const gen = Math.random().toString(36).slice(2, 8);
   let seq = 0;
@@ -14,12 +17,12 @@
   post({ op: 'reset' });  // native: close whatever the previous document left open
   const call = (op, args) => new Promise((resolve, reject) => {
     const id = nextId('c');
-    pending.set(id, { resolve, reject });
+    pending.set(id, { resolve, reject, pc: args.pc });
     post({ op, id, ...args });
   });
 
   const b64ToBuf = b => { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
-  const bufToB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const bufToB64 = buf => { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 
   // EventTarget that also calls the matching on<type> property, as real WebRTC objects do.
   class Target extends EventTarget {
@@ -81,8 +84,7 @@
     send(data) {
       if (this.readyState !== 'open') throw new DOMException('RTCDataChannel.readyState is not open', 'InvalidStateError');
       if (typeof data === 'string') return post({ op: 'dcSend', dc: this._id, text: data });
-      const buf = data instanceof ArrayBuffer ? data : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-      post({ op: 'dcSend', dc: this._id, b64: bufToB64(buf) });
+      post({ op: 'dcSend', dc: this._id, b64: bufToB64(data instanceof ArrayBuffer ? data : new Uint8Array(data.buffer, data.byteOffset, data.byteLength)) });
     }
     close() { if (this.readyState === 'closed') return; this.readyState = 'closing'; post({ op: 'dcClose', dc: this._id }); }
     _native(type, d) {
@@ -209,9 +211,11 @@
       // Drop this connection's JS objects so repeated sessions don't pile up.
       objs.delete(this._id);
       for (const ch of this._dcs) { ch.readyState = 'closed'; objs.delete(ch._id); }
-      for (const t of this._tr) objs.delete(t.receiver.track.id);
+      // Calls still in flight would otherwise never settle.
+      for (const [id, p] of pending) if (p.pc === this._id) { pending.delete(id); p.reject(new DOMException('RTCPeerConnection is closed', 'InvalidStateError')); }
       const all = window.__lunaRTC.pcs, i = all.indexOf(this);
       if (i >= 0) all.splice(i, 1);
+      if (!all.length) restoreBackdrop();
     }
     _native(type, d) {
       switch (type) {
@@ -231,7 +235,6 @@
           if (d.mid) t.mid = d.mid;
           const track = t.receiver.track;
           track.id = d.trackId || track.id;
-          objs.set(track.id, track);
           const streams = (d.streamIds || []).map(sid => {
             let s = this._streams.get(sid);
             if (!s) { s = new MediaStream([], sid); this._streams.set(sid, s); }
@@ -267,16 +270,20 @@
   // Native video sits *under* a transparent web view, so Luna's overlays draw over the game. Make the <video>
   // and everything behind it transparent while streaming; put the old inline backgrounds back afterwards.
   // Luna sets srcObject before inserting the <video>, so (re)apply on a timer while a stream is attached.
-  let cleared = [], streamVideo = null, videoOpacity = null;
+  let cleared = [], streamVideo = null, videoOpacity = null, wasConnected = false;
   const clearBackdrop = video => {
     restoreBackdrop();
     streamVideo = video;
+    wasConnected = video.isConnected;
     videoOpacity = [video, video.style.getPropertyValue('opacity'), video.style.getPropertyPriority('opacity')];
     video.style.setProperty('opacity', '0', 'important');
     applyBackdrop();
   };
   const applyBackdrop = () => {
-    if (!streamVideo || !streamVideo.isConnected) return;
+    if (!streamVideo) return;
+    // Luna removed the <video> without detaching the stream (game over): put the page's backgrounds back.
+    if (!streamVideo.isConnected) { if (wasConnected) restoreBackdrop(); return; }
+    wasConnected = true;
     for (let e = streamVideo; e; e = e.parentElement) {
       if (cleared.some(c => c[0] === e)) continue;
       cleared.push([e, e.style.getPropertyValue('background'), e.style.getPropertyPriority('background')]);
@@ -286,7 +293,7 @@
   const restoreBackdrop = () => {
     for (const [e, v, p] of cleared) { if (v) e.style.setProperty('background', v, p); else e.style.removeProperty('background'); }
     if (videoOpacity) { const [e, v, p] = videoOpacity; if (v) e.style.setProperty('opacity', v, p); else e.style.removeProperty('opacity'); }
-    cleared = []; streamVideo = null; videoOpacity = null;
+    cleared = []; streamVideo = null; videoOpacity = null; wasConnected = false;
   };
   setInterval(applyBackdrop, 500);
   // <video>.srcObject = polyfilled stream: native draws the frames; the element only reports state.
@@ -329,9 +336,10 @@
   wrapGet(VE, 'videoHeight', () => window.__lunaRTC.video.height || 1080);
   // The <video> never gets frames itself (native draws them), so WebKit's own rVFC would never fire for a stream.
   const rvfc = VE.requestVideoFrameCallback, cvfc = VE.cancelVideoFrameCallback;
+  let presented = 0;  // a running count, so frame-rate checks don't see a frozen video
   VE.requestVideoFrameCallback = function (cb) {
     if (!this.__lunaStream && rvfc) return rvfc.call(this, cb);
-    return requestAnimationFrame(t => cb(t, { width: this.videoWidth, height: this.videoHeight, presentedFrames: 0, mediaTime: t / 1000 }));
+    return requestAnimationFrame(t => cb(t, { width: this.videoWidth, height: this.videoHeight, presentedFrames: ++presented, mediaTime: t / 1000 }));
   };
   VE.cancelVideoFrameCallback = function (id) { if (!this.__lunaStream && cvfc) return cvfc.call(this, id); cancelAnimationFrame(id); };
 })();

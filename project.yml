@@ -7,10 +7,15 @@ targets:
   LunaTV:
     type: application
     platform: tvOS
-    sources: [LunaTV]
+    sources: [LunaTV, Shared]
     dependencies:
       - framework: vendor/LiveKitWebRTC.xcframework
         embed: true
+      - target: LunaTVTopShelf
+    entitlements:
+      path: LunaTV/LunaTV.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ST42.LunaTV]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ST42.LunaTV
@@ -19,8 +24,43 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
     info:
       path: LunaTV/Info.plist
       properties:
         CFBundleDisplayName: Luna Test
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # Top Shelf items open the app at a game: lunatv://open?path=/game/...
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ST42.LunaTV
+            CFBundleURLSchemes: [lunatv]
+  # Recently played games above the dock when the app is focused on the Home Screen.
+  LunaTVTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources: [LunaTVTopShelf, Shared]
+    entitlements:
+      path: LunaTVTopShelf/LunaTVTopShelf.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ST42.LunaTV]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ST42.LunaTV.TopShelf
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: UVAP8SN38H # ST42
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: LunaTVTopShelf/Info.plist
+      properties:
+        CFBundleDisplayName: Luna Test Top Shelf
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.tv-top-shelf
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentProvider

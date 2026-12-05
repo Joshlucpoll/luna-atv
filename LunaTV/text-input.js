@@ -59,7 +59,7 @@
   let prev = [];
   const feed = window.__lunaPads;
   window.__lunaPads = list => {
-    feed(list);
+    if (feed) feed(list);
     const b = (list[0] && list[0].buttons) || [];
     const edge = i => b[i] > 0.5 && !(prev[i] > 0.5);
     if (!onLuna()) {
