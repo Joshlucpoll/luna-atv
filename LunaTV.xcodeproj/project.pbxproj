@@ -1,0 +1,378 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		128CF1B61160FA2CA7FE05DC /* rtc-polyfill.js in Resources */ = {isa = PBXBuildFile; fileRef = D490E5DE4355D5889054D547 /* rtc-polyfill.js */; };
+		12EAE45643FA451E1B204B30 /* gamepad-polyfill.js in Resources */ = {isa = PBXBuildFile; fileRef = B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */; };
+		1417575363B0BB639E7E0F18 /* RTCBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9FC56BE6B39D4E02B10C10 /* RTCBridge.swift */; };
+		1C6EAFEC93E84E90C9A5DC9F /* LiveKitWebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		2861E897D7DD061C0682477E /* text-input.js in Resources */ = {isa = PBXBuildFile; fileRef = AC39E5815D8B2DA14407BE7D /* text-input.js */; };
+		2CC2BBE5C60777938D58D429 /* LunaTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */; };
+		58A4D11A60276197AF6C3BE6 /* LiveKitWebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */; };
+		BFBB1FE7E4FA8B96BB4045EB /* GamepadBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */; };
+		F23AFE8B0B94521D7289CF30 /* VideoLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E3B815684AB1CDD3A4FFBC6 /* VideoLayerView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F72FC81A364FEE47DC36718C /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				1C6EAFEC93E84E90C9A5DC9F /* LiveKitWebRTC.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		07C5AE24435578FC653B0B5B /* LunaTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LunaTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunaTVApp.swift; sourceTree = "<group>"; };
+		894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBridge.swift; sourceTree = "<group>"; };
+		8E3B815684AB1CDD3A4FFBC6 /* VideoLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoLayerView.swift; sourceTree = "<group>"; };
+		AC39E5815D8B2DA14407BE7D /* text-input.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "text-input.js"; sourceTree = "<group>"; };
+		B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "gamepad-polyfill.js"; sourceTree = "<group>"; };
+		BC9FC56BE6B39D4E02B10C10 /* RTCBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTCBridge.swift; sourceTree = "<group>"; };
+		D490E5DE4355D5889054D547 /* rtc-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "rtc-polyfill.js"; sourceTree = "<group>"; };
+		F22F13B590A20E18B0AE47E5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = LiveKitWebRTC.xcframework; path = vendor/LiveKitWebRTC.xcframework; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8CF64F249EF866F1B7D6C277 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58A4D11A60276197AF6C3BE6 /* LiveKitWebRTC.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2A0226ED21F2229FF18E2CC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				07C5AE24435578FC653B0B5B /* LunaTV.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5A0D48E144A0610C6222C554 = {
+			isa = PBXGroup;
+			children = (
+				A544F065BF50ABD29901501D /* LunaTV */,
+				5A272B9CD40F180C24334FE4 /* Frameworks */,
+				2A0226ED21F2229FF18E2CC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5A272B9CD40F180C24334FE4 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A544F065BF50ABD29901501D /* LunaTV */ = {
+			isa = PBXGroup;
+			children = (
+				B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */,
+				894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */,
+				F22F13B590A20E18B0AE47E5 /* Info.plist */,
+				25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */,
+				D490E5DE4355D5889054D547 /* rtc-polyfill.js */,
+				BC9FC56BE6B39D4E02B10C10 /* RTCBridge.swift */,
+				AC39E5815D8B2DA14407BE7D /* text-input.js */,
+				8E3B815684AB1CDD3A4FFBC6 /* VideoLayerView.swift */,
+			);
+			path = LunaTV;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CA7C8FF377EF98674A38534F /* LunaTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B6A5BC0EB8C4584A80C798E2 /* Build configuration list for PBXNativeTarget "LunaTV" */;
+			buildPhases = (
+				177C07F33A2087AD96549EBE /* Sources */,
+				BB69C1D39A400C45DF896BE4 /* Resources */,
+				8CF64F249EF866F1B7D6C277 /* Frameworks */,
+				F72FC81A364FEE47DC36718C /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LunaTV;
+			packageProductDependencies = (
+			);
+			productName = LunaTV;
+			productReference = 07C5AE24435578FC653B0B5B /* LunaTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3A44A0C6D982576594E3BD7B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					CA7C8FF377EF98674A38534F = {
+						DevelopmentTeam = UVAP8SN38H;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 65EB98E1DDFEA521F4393582 /* Build configuration list for PBXProject "LunaTV" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5A0D48E144A0610C6222C554;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2A0226ED21F2229FF18E2CC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CA7C8FF377EF98674A38534F /* LunaTV */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BB69C1D39A400C45DF896BE4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12EAE45643FA451E1B204B30 /* gamepad-polyfill.js in Resources */,
+				128CF1B61160FA2CA7FE05DC /* rtc-polyfill.js in Resources */,
+				2861E897D7DD061C0682477E /* text-input.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		177C07F33A2087AD96549EBE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFBB1FE7E4FA8B96BB4045EB /* GamepadBridge.swift in Sources */,
+				2CC2BBE5C60777938D58D429 /* LunaTVApp.swift in Sources */,
+				1417575363B0BB639E7E0F18 /* RTCBridge.swift in Sources */,
+				F23AFE8B0B94521D7289CF30 /* VideoLayerView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		189CCF1A57E36F43E9DCF153 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UVAP8SN38H;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"vendor\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LunaTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ST42.LunaTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		60CD7F323557C2FA8554AC71 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = UVAP8SN38H;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"vendor\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LunaTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ST42.LunaTV;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		A47EEEAA75ECF16769E641AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		CF2DCEFDCA9B6DAE6C19EED0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		65EB98E1DDFEA521F4393582 /* Build configuration list for PBXProject "LunaTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF2DCEFDCA9B6DAE6C19EED0 /* Debug */,
+				A47EEEAA75ECF16769E641AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B6A5BC0EB8C4584A80C798E2 /* Build configuration list for PBXNativeTarget "LunaTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				189CCF1A57E36F43E9DCF153 /* Debug */,
+				60CD7F323557C2FA8554AC71 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3A44A0C6D982576594E3BD7B /* Project object */;
+}

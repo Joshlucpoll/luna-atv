@@ -1,0 +1,26 @@
+# Prototype: Luna on Apple TV via private WKWebView + WebRTC polyfill backed by LiveKitWebRTC. Not part of the iPad app.
+name: LunaTV
+options:
+  deploymentTarget:
+    tvOS: "17.0"
+targets:
+  LunaTV:
+    type: application
+    platform: tvOS
+    sources: [LunaTV]
+    dependencies:
+      - framework: vendor/LiveKitWebRTC.xcframework
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ST42.LunaTV
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: UVAP8SN38H # ST42
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: LunaTV/Info.plist
+      properties:
+        CFBundleDisplayName: Luna Test
+        UILaunchScreen: {}
