@@ -8,8 +8,8 @@
   const post = list => window.webkit.messageHandlers.recent.postMessage(list);
   // Amazon's sign-in pages mean signed out (or re-checking the password): drop the old games. They come back
   // from the home page after sign-in.
-  if (/(^|\.)amazon\.co\.uk$/.test(location.host) && location.pathname.startsWith('/ap/')) return post([]);
-  if (location.host !== 'luna.amazon.co.uk') return;
+  if (window.__lunaSites.amazon.test(location.host) && location.pathname.startsWith('/ap/')) return post([]);
+  if (!window.__lunaSites.luna.test(location.host)) return;
   // shortcut: module 52331 (root store) is from Luna's Dec 2026 build, as in gamepad-polyfill.js; if it moves,
   // only the signed-out check is lost.
   let req;

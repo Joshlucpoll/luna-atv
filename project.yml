@@ -32,6 +32,7 @@ targets:
       path: LunaTV/Info.plist
       properties:
         CFBundleDisplayName: Luna Test
+        LunaHost: $(LUNA_HOST) # optional region pin, set in Local.xcconfig
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

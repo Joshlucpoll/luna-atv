@@ -2,7 +2,7 @@
   <img src="./assets/readme/hero.png" width="100%" alt="Luna on Apple TV: the Luna home screen on a TV, with the Siri Remote clickpad mapped to Luna's controls">
 </p>
 
-Luna has no Apple TV app, and tvOS has no public web view or WebRTC, so the browser route is closed. **Luna on Apple TV** runs [Amazon Luna](https://luna.amazon.co.uk)'s own TV interface in tvOS's private `WKWebView`. It then supplies the missing WebRTC engine natively, so games stream in 1080p with hardware decoding.
+Luna has no Apple TV app, and tvOS has no public web view or WebRTC, so the browser route is closed. **Luna on Apple TV** runs [Amazon Luna](https://luna.amazon.com)'s own TV interface in tvOS's private `WKWebView`. It then supplies the missing WebRTC engine natively, so games stream in 1080p with hardware decoding.
 
 <p align="center">
   <img src="./assets/readme/showcase.png" width="100%" alt="Three Apple TV screens: a Luna game page, a game streaming, and the app on the tvOS Home Screen">
@@ -47,7 +47,10 @@ Luna's page runs unchanged. Four small scripts injected into the page connect it
 
 ## Install
 
-You need an Apple TV on tvOS 17+ and a UK Luna account, because the app is hard-wired to `luna.amazon.co.uk`.
+You need an Apple TV on tvOS 17+ and a Luna account in a country where Luna runs.
+
+> [!NOTE]
+> **Region.** The app opens `luna.amazon.com`, and Luna sends you to your country's site from your IP address, as it does in a browser. A VPN changes which site you get. To pin a region, build from source and add `LUNA_HOST = luna.amazon.de` (or `.co.uk`, `.ca`, …) to `Local.xcconfig`. The known Luna domains are listed in [`LunaSites.swift`](LunaTV/LunaSites.swift).
 
 ### Download a release
 
@@ -101,7 +104,7 @@ To redraw the icon and Top Shelf art, run `swift tools/make-icon.swift`. It need
 - It uses private tvOS WebKit, so it can never go on the App Store. You install it yourself.
 - A change to Luna's web app can break it.
 - Luna's in-game overlays are hidden behind the native video layer.
-- UK Luna only.
+- A Luna country that isn't in `LunaSites.swift` needs its domain added there.
 
 ---
 

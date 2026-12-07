@@ -61,6 +61,6 @@
     <path d="M1152 150H1178V610H1160" fill="none" stroke="#9146FF" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" marker-end="url(#ah)"/>
     <rect x="664" y="584" width="488" height="52" rx="14" fill="none" stroke="#9146FF" stroke-width="2"/>
     <text x="908" y="618" text-anchor="middle" font-size="20" fill="#F4F1FF">Luna game servers · WebRTC stream</text>
-    <text x="68" y="618" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" fill="#8C82AE">luna.amazon.co.uk loads as is</text>
+    <text x="68" y="618" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" fill="#8C82AE">Luna's own site, unchanged</text>
   </g>
 </svg>

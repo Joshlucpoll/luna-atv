@@ -16,6 +16,7 @@
 		58A4D11A60276197AF6C3BE6 /* LiveKitWebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F83DAA87915105E61FDDCE94 /* LiveKitWebRTC.xcframework */; };
 		5DEAF9FCD1CD6AD2924265C8 /* ContentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8BD1661BA7FD4354648E13D /* ContentProvider.swift */; };
 		6E11BC0A23B1829011DFEE4F /* recent-games.js in Resources */ = {isa = PBXBuildFile; fileRef = A343EE95616484BB4232882C /* recent-games.js */; };
+		7BD0EF6B16E5EB719913E79B /* LunaSites.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C46264742047AB2C46D685D /* LunaSites.swift */; };
 		8CEB8B554D3930135AEA4E91 /* RecentGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11C17B817CC5DB983E07EDF /* RecentGames.swift */; };
 		AAB1B450D8CF403A59BF5FDA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8C87C3D0BF0DA3EBF99C4D65 /* Assets.xcassets */; };
 		BE0C15A9D1ED35CAB4672C00 /* RecentGamesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */; };
@@ -65,6 +66,7 @@
 		25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunaTVApp.swift; sourceTree = "<group>"; };
 		37C23C5480544B6C0992B9D2 /* LunaTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTV.entitlements; sourceTree = "<group>"; };
 		3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentGamesStore.swift; sourceTree = "<group>"; };
+		3C46264742047AB2C46D685D /* LunaSites.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunaSites.swift; sourceTree = "<group>"; };
 		5EEE636330990729439547D3 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		87A6C038DA282742150986AE /* LunaTVTopShelf.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTVTopShelf.entitlements; sourceTree = "<group>"; };
 		894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBridge.swift; sourceTree = "<group>"; };
@@ -158,6 +160,7 @@
 				B4A83E68FE7F86439703B9F3 /* gamepad-polyfill.js */,
 				894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */,
 				F22F13B590A20E18B0AE47E5 /* Info.plist */,
+				3C46264742047AB2C46D685D /* LunaSites.swift */,
 				37C23C5480544B6C0992B9D2 /* LunaTV.entitlements */,
 				25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */,
 				A343EE95616484BB4232882C /* recent-games.js */,
@@ -270,6 +273,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BFBB1FE7E4FA8B96BB4045EB /* GamepadBridge.swift in Sources */,
+				7BD0EF6B16E5EB719913E79B /* LunaSites.swift in Sources */,
 				2CC2BBE5C60777938D58D429 /* LunaTVApp.swift in Sources */,
 				1417575363B0BB639E7E0F18 /* RTCBridge.swift in Sources */,
 				C78D2099F08DEFBCC091E9C1 /* RecentGames.swift in Sources */,

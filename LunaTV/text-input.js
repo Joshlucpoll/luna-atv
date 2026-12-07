@@ -7,7 +7,7 @@
   if (window.__lunaPromptDone) return;
   const textTypes = /^(text|email|password|tel|number|search|url)$/;
   const isText = el => !!el && ((el.tagName === 'INPUT' && textTypes.test(el.type || 'text')) || el.tagName === 'TEXTAREA');
-  const onLuna = () => location.host === 'luna.amazon.co.uk';
+  const onLuna = () => window.__lunaSites.luna.test(location.host);
 
   let nextId = 0;
   const waiting = new Map();

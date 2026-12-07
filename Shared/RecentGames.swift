@@ -46,6 +46,6 @@ enum RecentGames {
         guard url.scheme?.lowercased() == "lunatv", url.host?.lowercased() == "open",
               let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "path" })?.value,
               isGamePath(path) else { return nil }
-        return URL(string: "https://luna.amazon.co.uk" + path)
+        return URL(string: "https://luna.amazon.com" + path)  // only the path is used: it opens inside whichever Luna site is loaded
     }
 }

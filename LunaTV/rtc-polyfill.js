@@ -7,7 +7,7 @@
   const post = m => window.webkit.messageHandlers.rtc.postMessage(m);
   // Luna only: other pages (Amazon sign-in, third-party account linking) keep WebKit's own behaviour. They still
   // tell native to drop a stream the previous page left behind (native accepts only "reset" from them).
-  if (location.host !== 'luna.amazon.co.uk') { try { post({ op: 'reset' }); } catch (e) {} return; }
+  if (!window.__lunaSites.luna.test(location.host)) { try { post({ op: 'reset' }); } catch (e) {} return; }
   // Ids carry a per-document tag, so callbacks meant for a previous page can never hit this page's objects.
   const gen = Math.random().toString(36).slice(2, 8);
   let seq = 0;

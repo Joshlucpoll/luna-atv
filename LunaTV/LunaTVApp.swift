@@ -31,8 +31,8 @@ final class ScriptHandler: NSObject {
         let origin = frame?.value(forKey: "securityOrigin") as? NSObject
         let host = (origin?.value(forKey: "host") as? String ?? "").lowercased()
         let https = (origin?.value(forKey: "protocol") as? String)?.lowercased() == "https"
-        let amazon = ["amazon.co.uk", "amazon.com"].contains { host == $0 || host.hasSuffix("." + $0) }
-        let luna = host == "luna.amazon.co.uk"
+        let amazon = LunaSites.isAmazon(host)
+        let luna = LunaSites.isLuna(host)
         let name = message.value(forKey: "name") as? String
         let body = message.value(forKey: "body") as Any
         guard frame?.value(forKey: "mainFrame") as? Bool == true, https else { return reject(name, host) }
@@ -118,7 +118,7 @@ final class ViewController: GCEventViewController {
         let content = unsafeBitCast(controller, to: UserContentShim.self)
         typealias ScriptInit = @convention(c) (AnyObject, Selector, NSString, Int, Bool) -> Unmanaged<AnyObject>?
         let makeScript = unsafeBitCast(scriptClass.instanceMethod(for: scriptSel), to: ScriptInit.self)
-        var sources = [Self.chromeShim, RTCBridge.capabilitiesScript(), Self.resource("rtc-polyfill"), Self.resource("gamepad-polyfill"),
+        var sources = [Self.chromeShim, LunaSites.pageScript, RTCBridge.capabilitiesScript(), Self.resource("rtc-polyfill"), Self.resource("gamepad-polyfill"),
                        Self.resource("text-input"), Self.resource("recent-games")]
         #if DEBUG
         sources.insert(Self.consoleHook, at: 0)  // page console -> dev log; debug builds only
@@ -177,7 +177,7 @@ final class ViewController: GCEventViewController {
             let start = (try? String(contentsOf: devFolder.appendingPathComponent("start-url.txt"), encoding: .utf8))
                 .flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { $0.scheme == "https" ? $0 : nil }
             // A Top Shelf game picked on a cold launch opens once Luna's home page is up (see openInLuna).
-            _ = shim.load(URLRequest(url: start ?? URL(string: "https://luna.amazon.co.uk/")!))
+            _ = shim.load(URLRequest(url: start ?? LunaSites.start))
             Launch.open = { [weak self] in self?.openInLuna($0) }
             if let game = Launch.pending { Launch.pending = nil; self?.openInLuna(game) }
         }

@@ -1,4 +1,5 @@
 // Signing team. Put your Apple Team ID in Local.xcconfig (git-ignored) next to this file:
 //   DEVELOPMENT_TEAM = ABCDE12345
 // Without it the project still builds unsigned (CI, SideStore IPA); Xcode asks for a team when signing.
+// Optional: LUNA_HOST = luna.amazon.de pins a Luna region; by default Luna picks it from your IP.
 #include? "Local.xcconfig"
