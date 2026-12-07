@@ -1,3 +1,7 @@
+# Xcode build output and per-user state.
+build/
+xcuserdata/
+.DS_Store
 # LiveKitWebRTC 150.7871.10 (2.1 GB) is vendored locally, not committed. To restore:
 #   curl -L -o /tmp/lkwebrtc.zip https://github.com/livekit/webrtc-xcframework/releases/download/150.7871.10/LiveKitWebRTC.xcframework.zip
 #   shasum -a 256 /tmp/lkwebrtc.zip  # 8a521ec9ce843b143310c92260077717d3ddb4df82c21f3d99da92c455b7dd60

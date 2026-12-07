@@ -1,5 +1,5 @@
 // Draws LunaTV's layered tvOS app icon and top shelf images into LunaTV/Assets.xcassets.
-// Run from tvOS-test: swift tools/make-icon.swift
+// Run from the repo root: swift tools/make-icon.swift
 import CoreGraphics
 import CoreText
 import Foundation
@@ -210,7 +210,7 @@ json(["assets": [
     ["filename": "Top Shelf Image.imageset", "idiom": "tv", "role": "top-shelf-image", "size": "1920x720"],
 ], "info": info], "\(root)/Contents.json")
 
-// Flat preview of the icon for review (git-ignored *.png at the tvOS-test root).
+// Flat preview of the icon for review (git-ignored *.png at the repo root).
 if CommandLine.arguments.count > 1 {
     let path = (CommandLine.arguments[1] as NSString).expandingTildeInPath
     render(800, 480, [.back, .middle, .front], to: path.hasPrefix("/") ? path : "./" + path)
