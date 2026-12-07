@@ -17,3 +17,5 @@ vendor/
 
 # Per-machine signing team (see Signing.xcconfig).
 Local.xcconfig
+!assets/readme/*.png
+*.ipa

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">How Luna on Apple TV works</title>
+  <desc id="desc">Four JavaScript shims inside Luna's web page talk to native Swift parts: WebRTC through LiveKitWebRTC, controllers through GameController, text entry through tvOS prompts, and recently played games through the Top Shelf extension.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9146FF"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="660" rx="26" fill="#0E0B1A"/>
+
+  <g id="headers" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" letter-spacing="1.5" fill="#B9A8FF">
+    <text x="64" y="64">INSIDE THE PAGE · PRIVATE WKWEBVIEW</text>
+    <text x="664" y="64">NATIVE · SWIFT</text>
+  </g>
+  <rect x="48" y="84" width="420" height="472" rx="20" fill="none" stroke="#2E2647" stroke-width="2" stroke-dasharray="6 8"/>
+
+  <g id="rows" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+    <!-- row 1: WebRTC -->
+    <g transform="translate(0 104)">
+      <rect x="68" width="380" height="92" rx="14" fill="#1A1530"/>
+      <text x="92" y="40" font-size="24" font-weight="700" fill="#F4F1FF">rtc-polyfill.js</text>
+      <text x="92" y="70" font-size="19" fill="#A69CC8">the RTCPeerConnection tvOS lacks</text>
+      <path d="M460 46H652" stroke="#9146FF" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <rect x="664" width="488" height="92" rx="14" fill="#2A1858"/>
+      <text x="688" y="40" font-size="24" font-weight="700" fill="#F4F1FF">RTCBridge + LiveKitWebRTC</text>
+      <text x="688" y="70" font-size="19" fill="#CFC6EE">H.264 drawn natively over the page</text>
+    </g>
+    <!-- row 2: input -->
+    <g transform="translate(0 216)">
+      <rect x="68" width="380" height="92" rx="14" fill="#1A1530"/>
+      <text x="92" y="40" font-size="24" font-weight="700" fill="#F4F1FF">gamepad-polyfill.js</text>
+      <text x="92" y="70" font-size="19" fill="#A69CC8">a standard web gamepad</text>
+      <path d="M652 46H460" stroke="#9146FF" stroke-width="3" marker-end="url(#ah)"/>
+      <rect x="664" width="488" height="92" rx="14" fill="#2A1858"/>
+      <text x="688" y="40" font-size="24" font-weight="700" fill="#F4F1FF">GamepadBridge</text>
+      <text x="688" y="70" font-size="19" fill="#CFC6EE">controllers and the Siri Remote</text>
+    </g>
+    <!-- row 3: text -->
+    <g transform="translate(0 328)">
+      <rect x="68" width="380" height="92" rx="14" fill="#1A1530"/>
+      <text x="92" y="40" font-size="24" font-weight="700" fill="#F4F1FF">text-input.js</text>
+      <text x="92" y="70" font-size="19" fill="#A69CC8">sign-in fields and focus</text>
+      <path d="M460 46H652" stroke="#9146FF" stroke-width="3" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <rect x="664" width="488" height="92" rx="14" fill="#2A1858"/>
+      <text x="688" y="40" font-size="24" font-weight="700" fill="#F4F1FF">tvOS text entry</text>
+      <text x="688" y="70" font-size="19" fill="#CFC6EE">iPhone keyboard and AutoFill</text>
+    </g>
+    <!-- row 4: Top Shelf -->
+    <g transform="translate(0 440)">
+      <rect x="68" width="380" height="92" rx="14" fill="#1A1530"/>
+      <text x="92" y="40" font-size="24" font-weight="700" fill="#F4F1FF">recent-games.js</text>
+      <text x="92" y="70" font-size="19" fill="#A69CC8">notes each game you open</text>
+      <path d="M460 46H652" stroke="#9146FF" stroke-width="3" marker-end="url(#ah)"/>
+      <rect x="664" width="488" height="92" rx="14" fill="#2A1858"/>
+      <text x="688" y="40" font-size="24" font-weight="700" fill="#F4F1FF">Top Shelf extension</text>
+      <text x="688" y="70" font-size="19" fill="#CFC6EE">Recently Played, via the app group</text>
+    </g>
+  </g>
+
+  <g id="cloud" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+    <path d="M1152 150H1178V610H1160" fill="none" stroke="#9146FF" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" marker-end="url(#ah)"/>
+    <rect x="664" y="584" width="488" height="52" rx="14" fill="none" stroke="#9146FF" stroke-width="2"/>
+    <text x="908" y="618" text-anchor="middle" font-size="20" fill="#F4F1FF">Luna game servers · WebRTC stream</text>
+    <text x="68" y="618" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" fill="#8C82AE">luna.amazon.co.uk loads as is</text>
+  </g>
+</svg>

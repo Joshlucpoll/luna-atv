@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#0E0B1A}
+  .board{width:1600px;height:620px;position:relative;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#F4F1FF;background:#0E0B1A}
+  .shot{position:absolute;width:640px;height:360px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #2E2647,0 26px 60px rgba(0,0,0,.6)}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .a{left:64px;top:150px;transform:rotate(-3deg);z-index:1}
+  .b{left:480px;top:70px;z-index:3;width:660px;height:371px}
+  .c{left:896px;top:150px;transform:rotate(3deg);z-index:2}
+  .cap{position:absolute;top:548px;width:440px;text-align:center;font:500 22px ui-monospace,SFMono-Regular,Menlo,monospace;color:#A69CC8}
+  .cap b{display:block;font:700 28px -apple-system,BlinkMacSystemFont,sans-serif;color:#F4F1FF;margin-bottom:4px}
+  .n{color:#9146FF}
+  .shot img.dock{position:absolute;width:250%;height:250%;left:0;top:-150%;object-fit:fill}
+</style></head>
+<body><div class="board">
+  <div class="shot a"><img src="./game.jpg" alt=""></div>
+  <div class="shot b"><img src="./streaming.jpg" alt=""></div>
+  <div class="shot c"><img class="dock" src="./dock.jpg" alt=""></div>
+  <div class="cap" style="left:96px"><b><span class="n">01</span> Browse</b>Luna's own TV interface</div>
+  <div class="cap" style="left:580px"><b><span class="n">02</span> Play</b>native WebRTC, 1080p</div>
+  <div class="cap" style="left:1064px"><b><span class="n">03</span> Home Screen</b>a real tvOS app and Top Shelf</div>
+</div></body></html>
