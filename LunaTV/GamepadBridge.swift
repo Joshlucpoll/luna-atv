@@ -49,10 +49,10 @@ final class GamepadBridge: NSObject {
                 let c = n.object as? GCController
                 Log.write("pad: \(n.name.rawValue) \(c?.vendorName ?? "?") category=\(c?.productCategory ?? "?") extended=\(c?.extendedGamepad != nil) micro=\(c?.microGamepad != nil) total=\(GCController.controllers().count)")
                 self?.lastSig = []
-                if let c, n.name == .GCControllerDidConnect { Self.configure(c) }
+                if let c, n.name == .GCControllerDidConnect { self?.configure(c) }
             })
         }
-        GCController.controllers().forEach(Self.configure)
+        GCController.controllers().forEach(configure)
         // A button held while the app leaves the foreground would otherwise stay pressed when it comes back.
         observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             self?.releaseAll()
@@ -87,11 +87,26 @@ final class GamepadBridge: NSObject {
         }
     }
 
-    /// Once per controller: ask tvOS to hand the Xbox guide / PS button to us, and read the Siri Remote's
-    /// touch surface as absolute positions (edge clicks become d-pad presses in `remote`).
-    private static func configure(_ c: GCController) {
+    /// Once per controller: ask tvOS to hand the Xbox guide / PS button to us, read the Siri Remote's touch surface
+    /// as absolute positions (for `remote`'s 1st-gen edge clicks), and catch the remote's clicks as events.
+    private func configure(_ c: GCController) {
         c.extendedGamepad?.buttonHome?.preferredSystemGestureState = .disabled
         c.microGamepad?.reportsAbsoluteDpadValues = true
+        guard c.extendedGamepad == nil, let m = c.microGamepad else { return }
+        // Event handlers, not `tick`'s poll: Back often goes down and up between two frames.
+        func hold(_ i: Int) -> GCControllerButtonValueChangedHandler {
+            { [weak self] _, _, down in
+                guard let self, !self.suspended else { return }
+                self.setHeld(i, down, source: "remote")
+            }
+        }
+        m.buttonMenu.pressedChangedHandler = hold(1)
+        // 2nd-gen remote: the ring's four clicks and the centre click are buttons of their own. Its touch position
+        // can already read centre when a ring click lands, so mapping clicks by position turned ring presses into A.
+        let p = c.physicalInputProfile
+        if let ring = p.dpads[GCInputDirectionalCardinalDpad], let centre = p.buttons[GCInputDirectionalCenterButton] {
+            for (b, i) in [(ring.up, 12), (ring.down, 13), (ring.left, 14), (ring.right, 15), (centre, 0)] { b.pressedChangedHandler = hold(i) }
+        }
     }
 
     /// Standard mapping order: A B X Y LB RB LT RT View Menu LS RS Up Down Left Right Home.
@@ -108,15 +123,23 @@ final class GamepadBridge: NSObject {
                     p.rightThumbstick.xAxis.value, -p.rightThumbstick.yAxis.value])
     }
 
-    /// Siri Remote: click the touch surface's edge for the d-pad, its centre for A; Back = B, Play/Pause = Home.
-    private static func remote(_ m: GCMicroGamepad) -> [Float] {
-        var b = none
-        let x = m.dpad.xAxis.value, y = m.dpad.yAxis.value, click = m.buttonA.isPressed
-        if click && max(abs(x), abs(y)) > 0.5 {
-            if abs(y) >= abs(x) { b[y > 0 ? 12 : 13] = 1 } else { b[x < 0 ? 14 : 15] = 1 }
-        } else if click { b[0] = 1 }
-        if m.buttonMenu.isPressed { b[1] = 1 }
+    /// 1st-gen remote: the button each click picked when it went down, kept until it lets go, because the touch
+    /// position can snap back to centre a frame before the click releases.
+    private var remoteClick: [ObjectIdentifier: Int] = [:]
+
+    /// Siri Remote: Play/Pause = Home. Back, and the 2nd-gen remote's ring and centre clicks, come from handlers
+    /// in `configure`; a 1st-gen remote (no ring buttons) clicks its touch surface's edge for the d-pad, its centre for A.
+    private func remote(_ m: GCMicroGamepad, _ c: GCController) -> [Float] {
+        var b = Self.none
         if m.buttonX.isPressed { b[16] = 1 }
+        if c.physicalInputProfile.dpads[GCInputDirectionalCardinalDpad] != nil { return b }  // clicks handled in `configure`
+        let id = ObjectIdentifier(c)
+        if m.buttonA.isPressed {
+            let x = m.dpad.xAxis.value, y = m.dpad.yAxis.value
+            let i = remoteClick[id] ?? (max(abs(x), abs(y)) <= 0.5 ? 0 : abs(y) >= abs(x) ? (y > 0 ? 12 : 13) : (x < 0 ? 14 : 15))
+            remoteClick[id] = i
+            b[i] = 1
+        } else { remoteClick[id] = nil }
         return b
     }
 
@@ -164,7 +187,7 @@ final class GamepadBridge: NSObject {
             pads.append((i, "\(UInt(bitPattern: slot.hashValue))", Self.chromeId(c.productCategory), s.buttons, s.axes))
         }
         // Remotes and key presses merge into the first pad, so Luna sees one controller, not an extra player.
-        let extra = all.filter { $0.extendedGamepad == nil }.compactMap { $0.microGamepad }.map(Self.remote) + Array(held.values)
+        let extra = all.filter { $0.extendedGamepad == nil }.compactMap { c in c.microGamepad.map { remote($0, c) } } + Array(held.values)
         if extra.contains(where: { $0.contains { $0 > 0 } }) || (pads.isEmpty && !extra.isEmpty) {
             if pads.isEmpty { pads.append((0, "remote", Self.chromeId(nil), Self.none, [0, 0, 0, 0])) }
             for r in extra { pads[0].buttons = zip(pads[0].buttons, r).map { max($0, $1) } }

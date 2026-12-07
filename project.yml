@@ -16,6 +16,7 @@ targets:
       path: LunaTV/LunaTV.entitlements
       properties:
         com.apple.security.application-groups: [group.com.ST42.LunaTV]
+        com.apple.developer.user-management: [runs-as-current-user]  # each Apple TV user gets their own Luna sign-in
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ST42.LunaTV
@@ -45,6 +46,7 @@ targets:
       path: LunaTVTopShelf/LunaTVTopShelf.entitlements
       properties:
         com.apple.security.application-groups: [group.com.ST42.LunaTV]
+        com.apple.developer.user-management: [runs-as-current-user]  # each Apple TV user gets their own Luna sign-in
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ST42.LunaTV.TopShelf
