@@ -1,0 +1,4 @@
+// Signing team. Put your Apple Team ID in Local.xcconfig (git-ignored) next to this file:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// Without it the project still builds unsigned (CI, SideStore IPA); Xcode asks for a team when signing.
+#include? "Local.xcconfig"

@@ -65,6 +65,7 @@
 		25A8FFAF70AAB258224C20F4 /* LunaTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunaTVApp.swift; sourceTree = "<group>"; };
 		37C23C5480544B6C0992B9D2 /* LunaTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTV.entitlements; sourceTree = "<group>"; };
 		3AD72D863C7350B835C8B014 /* RecentGamesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentGamesStore.swift; sourceTree = "<group>"; };
+		5EEE636330990729439547D3 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		87A6C038DA282742150986AE /* LunaTVTopShelf.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LunaTVTopShelf.entitlements; sourceTree = "<group>"; };
 		894AEED36814BACF6FC62BE3 /* GamepadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadBridge.swift; sourceTree = "<group>"; };
 		8C87C3D0BF0DA3EBF99C4D65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -94,6 +95,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		08EEEC3B23FB7082B7D8E64A /* luna-atv */ = {
+			isa = PBXGroup;
+			children = (
+				5EEE636330990729439547D3 /* Signing.xcconfig */,
+			);
+			name = "luna-atv";
+			path = .;
+			sourceTree = "<group>";
+		};
 		0BF3D2FCFA564BF743930976 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -114,6 +124,7 @@
 		5A0D48E144A0610C6222C554 = {
 			isa = PBXGroup;
 			children = (
+				08EEEC3B23FB7082B7D8E64A /* luna-atv */,
 				A544F065BF50ABD29901501D /* LunaTV */,
 				6726CE97E1006CF9095E3DD9 /* LunaTVTopShelf */,
 				0BF3D2FCFA564BF743930976 /* Shared */,
@@ -211,11 +222,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					7EA1C77B031C76817281C873 = {
-						DevelopmentTeam = UVAP8SN38H;
 						ProvisioningStyle = Automatic;
 					};
 					CA7C8FF377EF98674A38534F = {
-						DevelopmentTeam = UVAP8SN38H;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -297,7 +306,6 @@
 				CODE_SIGN_ENTITLEMENTS = LunaTV/LunaTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVAP8SN38H;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"vendor\"",
@@ -322,7 +330,6 @@
 				CODE_SIGN_ENTITLEMENTS = LunaTVTopShelf/LunaTVTopShelf.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVAP8SN38H;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LunaTVTopShelf/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -345,7 +352,6 @@
 				CODE_SIGN_ENTITLEMENTS = LunaTVTopShelf/LunaTVTopShelf.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVAP8SN38H;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LunaTVTopShelf/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -369,7 +375,6 @@
 				CODE_SIGN_ENTITLEMENTS = LunaTV/LunaTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVAP8SN38H;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"vendor\"",
@@ -389,6 +394,7 @@
 		};
 		A47EEEAA75ECF16769E641AB /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5EEE636330990729439547D3 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -445,6 +451,7 @@
 		};
 		CF2DCEFDCA9B6DAE6C19EED0 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5EEE636330990729439547D3 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

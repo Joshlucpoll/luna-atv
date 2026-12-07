@@ -14,3 +14,6 @@ vendor/
 .container
 # ...except the generated app icon and Top Shelf art (tools/make-icon.swift).
 !LunaTV/Assets.xcassets/**/*.png
+
+# Per-machine signing team (see Signing.xcconfig).
+Local.xcconfig
